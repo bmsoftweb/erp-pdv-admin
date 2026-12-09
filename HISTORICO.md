@@ -2,6 +2,10 @@
 
 Mais recente primeiro. PATCH a cada envio ao GitHub; MAJOR/MINOR só quando pedido.
 
+## 0.1.1 — 2026-12-09
+
+- Banco do ERP pelo login (`server/banco.ts`, cópia do Master): quem está no `bmsoft.login_banco` usa o banco dele (a demonstração é o `bmerp_999999`) na entrada pelo Master, no login e na sessão; os outros continuam no `bmerp_000000`.
+
 ## 0.1.0 — 2026-12-08
 
 - Primeira versão do PDV - Admin, aberto pelo BM-Master, só para admin e super.

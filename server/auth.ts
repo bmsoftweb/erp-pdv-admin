@@ -4,6 +4,8 @@ import { filiaisPermitidas } from './empresa.js';
 import { NAO_LIBERADO } from './moduloLiberado.js';
 import { rota } from './http.js';
 import { getIronSession } from 'iron-session';
+import { bancoDeQuemEntra } from './banco.js';
+import { masterPool } from './db.js';
 import { sessionOptions, SessionData } from './session.js';
 import { lerConfigGrid, salvarConfigGrid, lerConfigListas, salvarConfigListas } from './config-grid.js';
 
@@ -41,7 +43,7 @@ async function autenticar(login: string, senha: string) {
 export function createAuthRouter() {
   const router = Router();
 
-  router.get('/entrar', async (req: Request, res: Response) => {
+  router.get('/entrar', bancoDeQuemEntra(masterPool), async (req: Request, res: Response) => {
     const q = new URL(req.originalUrl, 'http://localhost').searchParams;
     const volta = voltaPermitida(q.get('volta'));
     try {
@@ -64,7 +66,7 @@ export function createAuthRouter() {
     }
   });
 
-  router.post('/login', async (req: Request, res: Response) => {
+  router.post('/login', bancoDeQuemEntra(masterPool), async (req: Request, res: Response) => {
     try {
       const body = req.body;
       const login = String(body?.login || '').trim();

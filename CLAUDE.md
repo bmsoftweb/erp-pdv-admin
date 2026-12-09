@@ -3,7 +3,7 @@
 @../../_claude/web.md
 
 Módulo "PDV - Admin" do ERP BMsoft (sigla `PDVA` no `sys_modulos`): gestão dos PDVs da filial. Modelo 1 (Vite + React +
-Express), esqueleto copiado do erp-compras (`D:\projetos\erp-compras\code`). Mesmo banco do ERP (`bmerp_000000`),
+Express), esqueleto copiado do erp-compras (`D:\projetos\erp-compras\code`). Mesmo banco do ERP (`bmerp_000000`, ou o do login: `server/banco.ts`, regras no CLAUDE.md do erp-master),
 aberto pelo erp-master.
 
 ## Telas

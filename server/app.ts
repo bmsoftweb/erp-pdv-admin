@@ -1,5 +1,6 @@
 import express from 'express';
 import { createAuthRouter } from './auth.js';
+import { bancoDaSessao } from './session.js';
 import { createCaixasRouter } from './caixas.js';
 import { createMesasRouter } from './mesas.js';
 import { createMonitorRouter } from './monitor.js';
@@ -12,6 +13,7 @@ export function createApp() {
   const app = express();
   app.use(express.json());
 
+  app.use('/api', bancoDaSessao);
   app.use('/api', createAuthRouter());
   app.use('/api', createCaixasRouter());
   app.use('/api', createMesasRouter());
