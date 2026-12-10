@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '@/components/Sidebar';
 import { TelaHeader } from '@/components/TelaHeader';
 import { RodapeSistema } from '@/components/RodapeSistema';
@@ -34,6 +34,9 @@ export const LayoutApp: React.FC = () => {
   const { pathname } = useLocation();
   const [nome, setNome] = useState('');
   const [restaurante, setRestaurante] = useState(false);
+  // Opções do menu liberadas pelo perfil (BM-Master); null = todas
+  const [opcoes, setOpcoes] = useState<string[] | null>(null);
+  const [carregou, setCarregou] = useState(false);
   const [refresh, setRefresh] = useState<(() => void) | null>(null);
   const registrar = useCallback((fn: (() => void) | null) => setRefresh(() => fn), []);
 
@@ -43,21 +46,31 @@ export const LayoutApp: React.FC = () => {
       .then((u) => {
         if (!u) return;
         setNome(u.userName || '');
+        setOpcoes(u.opcoes ?? null);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setCarregou(true));
     // Mesas só aparece se alguma filial do usuário for bar/restaurante
     lerFiliais().then((fs) => setRestaurante(fs.some((f) => f.restaurante)), () => {});
   }, []);
 
   const tela = TELAS[pathname] ?? { titulo: '', subtitulo: '' };
+  // Tela do catálogo que o perfil não libera: vai para a primeira liberada (ou avisa que não há nenhuma)
+  const bloqueada = !!opcoes && !opcoes.includes(pathname) && pathname in TELAS;
+  const primeira = Object.keys(TELAS).find((k) => opcoes?.includes(k));
+  if (carregou && bloqueada && primeira) return <Navigate to={primeira} replace />;
   return (
     <RefreshCtx.Provider value={{ registrar }}>
       <div className="min-h-screen bg-elegant-bg font-sans text-elegant-text">
-        <Sidebar userName={nome || 'Admin'} restaurante={restaurante} />
+        <Sidebar userName={nome || 'Admin'} restaurante={restaurante} opcoes={opcoes} />
         <div className="lg:ml-[var(--larg-menu)] h-screen flex flex-col min-w-0 overflow-hidden">
           {!tela.semCabecalho && <TelaHeader titulo={tela.titulo} subtitulo={tela.subtitulo} onRefresh={refresh ?? undefined} />}
           <div className="flex-1 min-h-0 flex flex-col">
-            <Outlet />
+            {bloqueada ? (
+              <p className="p-6 text-sm text-stone-500">Nenhuma opção deste módulo liberada para o seu perfil.</p>
+            ) : (
+              <Outlet />
+            )}
           </div>
           <RodapeSistema />
         </div>

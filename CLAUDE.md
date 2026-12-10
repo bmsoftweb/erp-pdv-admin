@@ -31,6 +31,7 @@ aberto pelo erp-master.
 - Filial por tela: cada tela tem o select (`components/SeletorFilial.tsx`, lembra a última no navegador) e manda
   `?empresa=` em toda chamada; o servidor confere com `empresaDa` (`server/empresa.ts`): super = todas as filiais
   ativas, admin = as do grupo dele (`GET /api/filiais`).
+- Perfil do operador (`sys_perfis.acessos`, cadastrado no Master, só vale para `nivel = user`): limita o módulo (`server/moduloLiberado.ts`) e as opções do menu (`opcoesDoPerfil`, vai em `opcoes` no `/api/user`; `Sidebar` esconde e `LayoutApp` redireciona). Chaves = `TELAS_MODULOS.PDVA` do Master.
 - Sessão `iron-session`, cookie `bm_pdvadmin_sessao` (usuário, grupo e nível; sem filial).
 - Preferências de lista em `sys_usuarios.config_listas`, chaves `pdvadmin_listas` e `pdvadmin_grid`.
 - Ícone `MonitorCog` em lavanda (`violet-400`), igual ao card do Master (`erp-master/code/src/utils/apps.ts`).

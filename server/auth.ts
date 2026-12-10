@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { abrirSessao, autenticar as autenticarErp, ErroAcesso } from './acessoErp.js';
 import { filiaisPermitidas } from './empresa.js';
-import { NAO_LIBERADO } from './moduloLiberado.js';
+import { NAO_LIBERADO, opcoesDoPerfil } from './moduloLiberado.js';
 import { rota } from './http.js';
 import { getIronSession } from 'iron-session';
 import { bancoDeQuemEntra } from './banco.js';
@@ -103,7 +103,7 @@ export function createAuthRouter() {
         session.destroy();
         return res.status(401).json({ isLoggedIn: false, error: NAO_LIBERADO });
       }
-      return res.json(session);
+      return res.json({ ...session, opcoes: await opcoesDoPerfil(Number(session.userId)) });
     } catch (error: any) {
       return res.status(500).json({ error: error.message });
     }
