@@ -58,7 +58,7 @@ export async function autenticar(login: string, senha: string): Promise<any> {
 }
 
 /** Abre a sessão do usuário, sem filial: cada tela escolhe a filial (server/empresa.ts confere a permissão) */
-export async function abrirSessao(req: Request, res: Response, u: any) {
+export async function abrirSessao(req: Request, res: Response, u: any, manter = false) {
   await masterPool.query('UPDATE sys_usuarios SET ultimo_acesso = NOW() WHERE id = ?', [u.id]).catch(() => {});
   const [[g]]: any = await masterPool.query('SELECT nome FROM sys_grupos WHERE id = ?', [u.grupo_id]);
   const session = await getIronSession<SessionData>(req, res, sessionOptions);
@@ -70,6 +70,8 @@ export async function abrirSessao(req: Request, res: Response, u: any) {
   session.role = String(u.nivel);
   session.isLoggedIn = true;
   session.dbConfig = dbConfig;
+  // "Manter Conectado": o cookie (e o selo da sessão) dura 30 dias em vez do padrão
+  if (manter) session.updateConfig({ ...sessionOptions, ttl: 30 * 24 * 60 * 60 });
   await session.save();
   return session;
 }

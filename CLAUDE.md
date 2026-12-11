@@ -43,3 +43,4 @@ aberto pelo erp-master.
   `2026-12-02_pdv_admin.sql`: `pdv_caixas.ultimo_sinal`, `balanca_modelo`, `impressora_*`, `mov_nfce.caixa_id` e a linha
   do `sys_modulos`. Depende do `erp-pdv/code/extras/2026-12-01_pdv_caixas_serie.sql` (`serie_nfce`).
 - Testes na empresa 0 (grupo 0), nunca na 1.
+- Login: "Manter Conectado" (`pdvadmin_manter`; ligado, cookie e selo da sessão de 30 dias via `abrirSessao(..., manter)`), último usuário (`pdvadmin_ultimo_login`) e senha lembrada: o login devolve `lembrete` (senha cifrada AES-GCM por `server/lembrete.ts`, chave do `SESSION_SECRET`, presa ao login), guardado em `pdvadmin_lembrete` e enviado no lugar da `senha`. Sair não apaga os dois últimos.
